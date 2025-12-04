@@ -4,16 +4,27 @@ namespace App\Http\Controllers;
 use App\Models\TahunAjar;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Http\JsonResponse;
 
 class TahunAjarController extends Controller
 {
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $tahunajar = TahunAjar::all();
-        return view('tahunajar.index', compact('tahunajar'));
+        $search = $request->query('search');
+
+        $tahunajar = TahunAjar::query()
+            ->when($search, function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('kode_tahun', 'like', "%{$search}%")
+                      ->orWhere('nama_tahun', 'like', "%{$search}%");
+                });
+            })
+            ->get();
+
+        return view('tahunajar.index', compact('tahunajar', 'search'));
     }
 
     /**
@@ -82,5 +93,21 @@ class TahunAjarController extends Controller
     $tahunajar =TahunAjar::findOrFail($id);
     $tahunajar->delete();
     return redirect()->route('tahunajar.index')->with('success', 'Tahun ajar berhasil dihapus.');
+    }
+
+    /**
+     * Set a specific tahun ajar as the only active one (AJAX friendly).
+     */
+    public function setActive(TahunAjar $tahunajar): JsonResponse
+    {
+        DB::transaction(function () use ($tahunajar) {
+            TahunAjar::where('is_active', true)->update(['is_active' => false]);
+            $tahunajar->update(['is_active' => true]);
+        });
+
+        return response()->json([
+            'message' => 'Tahun ajar berhasil diaktifkan.',
+            'active_id' => $tahunajar->id,
+        ]);
     }
 }

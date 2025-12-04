@@ -12,11 +12,33 @@ class KelasController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $kelas = Kelas::with(['tahunAjar', 'jurusan'])->get();
+        $search = $request->query('search');
 
-        return view('kelas.index', compact('kelas'));
+        $kelas = Kelas::with(['tahunAjar', 'jurusan'])
+            ->withCount([
+                'kelasDetails as active_members_count' => function ($query) {
+                    $query->where('status', 'aktif');
+                },
+            ])
+            ->when($search, function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('nama_kelas', 'like', "%{$search}%")
+                      ->orWhere('level_kelas', 'like', "%{$search}%")
+                      ->orWhereHas('jurusan', function ($sub) use ($search) {
+                          $sub->where('nama_jurusan', 'like', "%{$search}%")
+                              ->orWhere('kode_jurusan', 'like', "%{$search}%");
+                      })
+                      ->orWhereHas('tahunAjar', function ($sub) use ($search) {
+                          $sub->where('nama_tahun', 'like', "%{$search}%")
+                              ->orWhere('kode_tahun', 'like', "%{$search}%");
+                      });
+                });
+            })
+            ->get();
+
+        return view('kelas.index', compact('kelas', 'search'));
     }
 
     /**
@@ -52,7 +74,13 @@ class KelasController extends Controller
      */
     public function show(string $id)
     {
-        //
+        $kelas = Kelas::with(['tahunAjar', 'jurusan'])->findOrFail($id);
+        $members = $kelas->kelasDetails()
+            ->with(['siswa.jurusan', 'tahunAjar'])
+            ->latest()
+            ->get();
+
+        return view('kelas.show', compact('kelas', 'members'));
     }
 
     /**

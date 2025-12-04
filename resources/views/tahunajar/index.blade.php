@@ -61,6 +61,30 @@
                         <h3 class="text-xl font-bold text-[#0E329B]">Data Tahun Ajar</h3>
                 </div>
 
+                <div class="px-6 py-4 border-b border-slate-200 bg-[#f9fafc]">
+                    <form method="GET" class="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+                        <div class="flex-1">
+                            <label for="search-tahun" class="text-xs font-semibold text-[#0E329B] uppercase tracking-widest">Cari Kode / Nama Tahun Ajar</label>
+                            <input
+                                id="search-tahun"
+                                name="search"
+                                type="text"
+                                value="{{ request('search') }}"
+                                placeholder="Ketik kode atau nama tahun ajar"
+                                class="mt-2 w-full rounded-2xl border border-[#0E329B]/20 px-4 py-3 text-sm text-slate-700 placeholder-slate-400 focus:border-[#0E329B] focus:ring-2 focus:ring-[#0E329B]/30"
+                            >
+                        </div>
+                        <div class="flex gap-2 sm:self-end">
+                            <button type="submit" class="inline-flex items-center gap-2 rounded-full bg-[#0E329B] px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-[#0E329B]/30 hover:-translate-y-0.5 transition">
+                                <i class="fa-solid fa-magnifying-glass text-[11px]"></i> Cari
+                            </button>
+                            <a href="{{ route('tahunajar.index') }}" class="inline-flex items-center gap-2 rounded-full border border-[#0E329B]/20 px-4 py-2 text-xs font-semibold text-[#0E329B] hover:bg-[#0E329B]/5 transition">
+                                Reset
+                            </a>
+                        </div>
+                    </form>
+                </div>
+
                 <div class="relative overflow-x-auto">
                     <table class="w-full text-sm text-slate-600">
                         <thead class="bg-[#0E329B]/5 text-[#0E329B] text-xs uppercase tracking-widest">
@@ -80,17 +104,29 @@
                                     <td class="px-6 py-4 font-mono text-[#0E329B]">{{ $t->kode_tahun }}</td>
                                     <td class="px-6 py-4 text-slate-700">{{ $t->nama_tahun }}</td>
                                     <td class="px-6 py-4">
-                                        @if($t->is_active)
-                                            <span class="inline-flex items-center gap-2 rounded-full bg-[#0E329B]/10 px-3 py-1 text-xs font-semibold text-[#0E329B]">
-                                                <span class="inline-block h-2 w-2 rounded-full bg-[#0E329B]"></span>
-                                                Aktif
-                                            </span>
-                                        @else
-                                            <span class="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-500">
-                                                <span class="inline-block h-2 w-2 rounded-full bg-slate-400"></span>
-                                                Nonaktif
-                                            </span>
-                                        @endif
+                                        <div class="flex items-center gap-3">
+                                            <label class="relative inline-flex cursor-pointer items-center">
+                                                <input
+                                                    type="checkbox"
+                                                    class="sr-only peer"
+                                                    data-tahun-toggle
+                                                    data-id="{{ $t->id }}"
+                                                    data-url="{{ route('tahunajar.activate', $t) }}"
+                                                    {{ $t->is_active ? 'checked' : '' }}
+                                                >
+                                                <div class="h-6 w-11 rounded-full bg-slate-200 transition peer-focus:outline-none peer-checked:bg-[#0E329B] peer-checked:shadow-[0_0_0_4px_rgba(14,50,155,0.12)]"></div>
+                                                <div class="absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white shadow transition peer-checked:translate-x-5"></div>
+                                            </label>
+                                            @if($t->is_active)
+                                                <span data-badge="{{ $t->id }}" class="inline-flex items-center gap-2 rounded-full bg-[#0E329B]/10 px-3 py-1 text-xs font-semibold text-[#0E329B]">
+                                                    <span class="inline-block h-2 w-2 rounded-full bg-[#0E329B]"></span>
+                                                </span>
+                                            @else
+                                                <span data-badge="{{ $t->id }}" class="inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-500">
+                                                    <span class="inline-block h-2 w-2 rounded-full bg-slate-400"></span>
+                                                </span>
+                                            @endif
+                                        </div>
                                     </td>
                                     <td class="px-6 py-4 text-slate-500">
                                         {{ optional($t->created_at)->translatedFormat('d M Y') ?? '-' }}
@@ -122,4 +158,74 @@
             </div>
         </div>
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const csrf = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+            const toggles = Array.from(document.querySelectorAll('[data-tahun-toggle]'));
+            if (!toggles.length) return;
+
+            const setBadgeState = (id, isActive) => {
+                const badge = document.querySelector(`[data-badge="${id}"]`);
+                if (!badge) return;
+
+                badge.textContent = '';
+                badge.className = isActive
+                    ? 'inline-flex items-center gap-2 rounded-full bg-[#0E329B]/10 px-3 py-1 text-xs font-semibold text-[#0E329B]'
+                    : 'inline-flex items-center gap-2 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-500';
+
+                const dot = document.createElement('span');
+                dot.className = 'inline-block h-2 w-2 rounded-full ' + (isActive ? 'bg-[#0E329B]' : 'bg-slate-400');
+                badge.appendChild(dot);
+            };
+
+            const applyActive = (activeId) => {
+                toggles.forEach((toggle) => {
+                    const isActive = String(toggle.dataset.id) === String(activeId);
+                    toggle.checked = isActive;
+                    setBadgeState(toggle.dataset.id, isActive);
+                });
+            };
+
+            toggles.forEach((toggle) => {
+                toggle.addEventListener('change', async () => {
+                    // Prevent turning the only active item off
+                    if (!toggle.checked) {
+                        toggle.checked = true;
+                        return;
+                    }
+
+                    const previousActive = toggles.find((t) => t !== toggle && t.checked)?.dataset.id || toggle.dataset.id;
+                    const url = toggle.dataset.url;
+
+                    // Update UI immediately to remove delay
+                    applyActive(toggle.dataset.id);
+                    toggles.forEach((t) => t.disabled = true);
+
+                    try {
+                        const response = await fetch(url, {
+                            method: 'PATCH',
+                            headers: {
+                                'X-CSRF-TOKEN': csrf,
+                                'Accept': 'application/json',
+                                'Content-Type': 'application/json',
+                            },
+                        });
+
+                        if (!response.ok) {
+                            throw new Error('Gagal memperbarui status.');
+                        }
+
+                        const data = await response.json();
+                        applyActive(data.active_id);
+                    } catch (error) {
+                        applyActive(previousActive);
+                        alert(error.message || 'Terjadi kesalahan. Silakan coba lagi.');
+                    } finally {
+                        toggles.forEach((t) => t.disabled = false);
+                    }
+                });
+            });
+        });
+    </script>
 </x-app-layout>

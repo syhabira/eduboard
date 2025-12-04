@@ -61,6 +61,30 @@
                     <h3 class="text-xl font-bold text-[#0E329B]">Data Jurusan</h3>
                 </div>
 
+                <div class="px-6 py-4 border-b border-slate-200 bg-[#f9fafc]">
+                    <form method="GET" class="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+                        <div class="flex-1">
+                            <label for="search-jurusan" class="text-xs font-semibold text-[#0E329B] uppercase tracking-widest">Cari Kode / Nama Jurusan</label>
+                            <input
+                                id="search-jurusan"
+                                name="search"
+                                type="text"
+                                value="{{ request('search') }}"
+                                placeholder="Ketik kode atau nama jurusan"
+                                class="mt-2 w-full rounded-2xl border border-[#0E329B]/20 px-4 py-3 text-sm text-slate-700 placeholder-slate-400 focus:border-[#0E329B] focus:ring-2 focus:ring-[#0E329B]/30"
+                            >
+                        </div>
+                        <div class="flex gap-2 sm:self-end">
+                            <button type="submit" class="inline-flex items-center gap-2 rounded-full bg-[#0E329B] px-4 py-2 text-xs font-semibold text-white shadow-lg shadow-[#0E329B]/30 hover:-translate-y-0.5 transition">
+                                <i class="fa-solid fa-magnifying-glass text-[11px]"></i> Cari
+                            </button>
+                            <a href="{{ route('jurusan.index') }}" class="inline-flex items-center gap-2 rounded-full border border-[#0E329B]/20 px-4 py-2 text-xs font-semibold text-[#0E329B] hover:bg-[#0E329B]/5 transition">
+                                Reset
+                            </a>
+                        </div>
+                    </form>
+                </div>
+
                 <div class="relative overflow-x-auto">
                     <table class="w-full text-sm text-slate-600">
                         <thead class="bg-[#0E329B]/5 text-[#0E329B] text-xs uppercase tracking-widest">
@@ -82,6 +106,9 @@
                                         {{ optional($j->created_at)->translatedFormat('d M Y') ?? '-' }}
                                     </td>
                                     <td class="px-6 py-4 flex-row flex gap-2">
+                                        <a href="{{ route('jurusan.show', $j->id) }}" class="inline-flex items-center gap-2 rounded-full border border-[#0E329B]/20 px-4 py-2 text-xs font-semibold text-[#0E329B] hover:bg-[#0E329B]/5 transition">
+                                            <i class="fa-solid fa-eye text-[11px]"></i> Detail
+                                        </a>
                                         <a href="{{ route('jurusan.edit', $j->id) }}" class="inline-flex items-center gap-2 rounded-full border border-[#0E329B]/20 px-4 py-2 text-xs font-semibold text-[#0E329B] hover:bg-[#0E329B]/5 transition">
                                             <i class="fa-solid fa-pen-to-square text-[11px]"></i> Edit
                                         </a>

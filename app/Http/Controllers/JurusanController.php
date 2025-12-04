@@ -9,10 +9,20 @@ class JurusanController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $jurusans = Jurusan::all();
-        return view('jurusan.index', compact('jurusans'));
+        $search = $request->query('search');
+
+        $jurusans = Jurusan::query()
+            ->when($search, function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('kode_jurusan', 'like', "%{$search}%")
+                      ->orWhere('nama_jurusan', 'like', "%{$search}%");
+                });
+            })
+            ->get();
+
+        return view('jurusan.index', compact('jurusans', 'search'));
     }
 
     /**
@@ -41,7 +51,26 @@ class JurusanController extends Controller
      */
     public function show(string $id)
     {
-        //
+        $jurusan = Jurusan::with(['kelas.tahunAjar'])->findOrFail($id);
+
+        $kelas = $jurusan->kelas()
+            ->with(['tahunAjar'])
+            ->withCount([
+                'kelasDetails as active_members_count' => function ($query) {
+                    $query->where('status', 'aktif');
+                },
+            ])
+            ->get();
+
+        $siswas = $jurusan->siswas()
+            ->with(['activeKelasDetail.kelas', 'tahunAjar'])
+            ->get();
+
+        return view('jurusan.show', [
+            'jurusan' => $jurusan,
+            'kelas' => $kelas,
+            'siswas' => $siswas,
+        ]);
     }
 
     /**

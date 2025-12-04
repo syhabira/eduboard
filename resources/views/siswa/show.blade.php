@@ -54,8 +54,7 @@
                 <div class="lg:col-span-2 bg-white rounded-3xl border border-white/60 shadow-xl">
                     <div class="flex items-center justify-between gap-3 border-b border-slate-200 px-6 py-4">
                         <div>
-                            <p class="text-xs uppercase tracking-[0.4em] text-[#0E329B]/60 font-semibold">Riwayat Kelas</p>
-                            <h3 class="text-xl font-bold text-[#0E329B]">Histori Penempatan</h3>
+                            <h3 class="text-xl font-bold text-[#0E329B]">Histori Kelas</h3>
                         </div>
                     </div>
                     <div class="relative overflow-x-auto">
@@ -95,7 +94,6 @@
 
                 <div class="bg-white rounded-3xl border border-white/60 shadow-xl">
                     <div class="border-b border-slate-200 px-6 py-4">
-                        <p class="text-xs uppercase tracking-[0.4em] text-[#0E329B]/60 font-semibold">Pindah / Promosi</p>
                         <h3 class="text-xl font-bold text-[#0E329B]">Pindahkan Kelas</h3>
                     </div>
                     <div class="p-6">

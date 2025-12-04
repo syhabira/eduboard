@@ -70,7 +70,6 @@
                     <img src="{{ asset('img/logo.png') }}" alt="Logo" class="w-9 object-contain">
                 </div>
                 <div>
-                    <p class="text-[10px] uppercase tracking-[0.45em] text-white/70">Dashboard</p>
                     <p class="text-base font-semibold leading-tight">{{ $appName }}</p>
                 </div>
             </div>

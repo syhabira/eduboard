@@ -42,6 +42,7 @@ Route::middleware(['auth', 'admin', 'verified'])->group(function () {
   Route::middleware(['auth', 'admin', 'verified'])->group(function () {                                                                  
       Route::resource('jurusan', JurusanController::class); 
       Route::resource('tahunajar', TahunAjarController::class); 
+      Route::patch('tahunajar/{tahunajar}/activate', [TahunAjarController::class, 'setActive'])->name('tahunajar.activate');
       Route::resource('siswa', SiswaController::class); 
       Route::post('siswa/{siswa}/move-class', [SiswaController::class, 'moveClass'])->name('siswa.moveClass');
       Route::resource('kelas', KelasController::class); 
