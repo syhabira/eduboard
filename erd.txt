@@ -1,0 +1,72 @@
+// DBML for Pendataan_Siswa
+
+Table users {
+  id bigint [pk, increment]
+  name string
+  email string [unique, not null]
+  email_verified_at datetime [null]
+  password string
+  role string [default: 'admin']
+  remember_token string [null]
+  created_at datetime
+  updated_at datetime
+}
+
+Table jurusans {
+  id bigint [pk, increment]
+  kode_jurusan string [unique, not null]
+  nama_jurusan string [not null]
+  created_at datetime
+  updated_at datetime
+}
+
+Table tahun_ajars {
+  id bigint [pk, increment]
+  kode_tahun string [unique, not null]
+  nama_tahun string [not null]
+  is_active boolean [default: false, not null]
+  created_at datetime
+  updated_at datetime
+}
+
+Table kelas {
+  id bigint [pk, increment]
+  nama_kelas string [not null]
+  level_kelas enum('X','XI','XII') [not null]
+  tahun_ajar_id bigint [not null, ref: > tahun_ajars.id]
+  jurusan_id bigint [not null, ref: > jurusans.id]
+  created_at datetime
+  updated_at datetime
+}
+
+Table siswas {
+  id bigint [pk, increment]
+  nisn string [unique, not null]
+  nama string [not null]
+  jenis_kelamin enum('L','P') [not null]
+  tanggal_lahir date [null]
+  alamat text [null]
+  jurusan_id bigint [ref: > jurusans.id]
+  tahun_ajar_id bigint [ref: > tahun_ajars.id]
+  foto_path string [null]
+  created_at datetime
+  updated_at datetime
+}
+
+Table kelas_details {
+  id bigint [pk, increment]
+  siswa_id bigint [not null, ref: > siswas.id]
+  kelas_id bigint [not null, ref: > kelas.id]
+  tahun_ajar_id bigint [not null, ref: > tahun_ajars.id]
+  status enum('aktif','nonaktif') [default: 'aktif', not null]
+  created_at datetime
+  updated_at datetime
+}
+
+Ref: kelas.tahun_ajar_id > tahun_ajars.id
+Ref: kelas.jurusan_id > jurusans.id
+Ref: siswas.jurusan_id > jurusans.id
+Ref: siswas.tahun_ajar_id > tahun_ajars.id
+Ref: kelas_details.siswa_id > siswas.id
+Ref: kelas_details.kelas_id > kelas.id
+Ref: kelas_details.tahun_ajar_id > tahun_ajars.id

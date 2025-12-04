@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+    <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="csrf-token" content="{{ csrf_token() }}">
+
+        <title>{{ config('app.name', 'Laravel') }} - Login</title>
+
+        <link rel="preconnect" href="https://fonts.bunny.net">
+        <link href="https://fonts.bunny.net/css?family=plus-jakarta-sans:400,500,600,700" rel="stylesheet" />
+        @vite(['resources/css/app.css', 'resources/js/app.js'])
+    </head>
+    <body class="bg-gradient-to-b from-[#dde5ff] via-[#f1f1f1] to-white text-slate-900 selection:bg-[#1937B8]/20 selection:text-[#1937B8] antialiased">
+        <div class="min-h-screen flex items-center justify-center px-4 py-12 relative overflow-hidden">
+            <div class="absolute inset-0 pointer-events-none">
+                <div class="absolute -top-16 right-8 w-72 h-72 bg-[#1937B8]/20 blur-[140px] rounded-full"></div>
+                <div class="absolute bottom-0 left-0 w-64 h-64 bg-[#FEAA00]/30 blur-[140px] rounded-full"></div>
+                <div class="absolute top-10 left-32 w-40 h-40 bg-[#1937B8]/15 blur-[90px] rounded-full"></div>
+            </div>
+
+            <div class="relative w-full max-w-6xl grid gap-12 lg:grid-cols-2 items-center bg-white/70 lg:bg-transparent rounded-[36px] lg:rounded-none px-6 sm:px-10 lg:px-0">
+                <div class="space-y-6 lg:pr-12">
+                    <p class="text-xs uppercase tracking-[0.5em] text-[#FEAA00] font-semibold">Selamat Datang</p>
+                    <h1 class="text-4xl font-bold text-[#1937B8] leading-tight">Masuk dan Lanjutkan Perjalanan Belajarmu</h1>
+                    <p class="text-sm text-slate-600">Nikmati pengalaman belajar dengan tampilan baru berwarna putih, oranye, dan navy seperti di halaman utama. Kami siap menemani kamu meraih mimpi.</p>
+                    <div class="flex flex-wrap gap-3">
+                        @if (Route::has('register'))
+                            <a href="{{ route('register') }}" class="inline-flex items-center gap-2 rounded-full border border-[#1937B8]/30 text-[#1937B8] font-semibold px-6 py-3 hover:bg-[#FEAA00]/10 transition">
+                                Belum punya akun?
+                            </a>
+                        @endif
+                        <a href="{{ url('/') }}" class="inline-flex items-center gap-2 rounded-full bg-[#FEAA00] text-[#1937B8] font-semibold px-6 py-3 shadow-md shadow-[#FEAA00]/40 hover:-translate-y-0.5 transition">
+                            Kembali ke Beranda
+                        </a>
+                    </div>
+                    <div class="relative flex justify-center pt-6">
+                        <div class="absolute -top-6 left-0 right-0 mx-auto h-32 bg-gradient-to-tr from-[#1937B8]/15 to-white rounded-[40px] blur-[60px]"></div>
+                        <img src="{{ asset('img/person.png') }}" alt="Ilustrasi Login" class="relative w-full max-w-sm drop-shadow-[0_35px_60px_rgba(0,0,0,0.2)]">
+                    </div>
+                </div>
+
+                <div class="relative">
+                    <div class="bg-white rounded-[30px] px-8 py-10 shadow-[0_25px_70px_rgba(25,55,184,0.15)] border border-[#1937B8]/5">
+                        <div class="text-center">
+                            <p class="text-xs uppercase tracking-[0.4em] text-[#FEAA00] font-semibold">Login</p>
+                            <h2 class="mt-3 text-3xl font-bold text-[#1937B8]">Masuk ke Akun</h2>
+                            <p class="mt-2 text-sm text-slate-500">Masukkan email dan kata sandi untuk melanjutkan.</p>
+                        </div>
+
+                        @if (session('status'))
+                            <div class="mt-6 rounded-2xl border border-[#1937B8]/20 bg-[#1937B8]/5 px-4 py-3 text-sm text-[#1937B8]">
+                                {{ session('status') }}
+                            </div>
+                        @endif
+
+                        <form method="POST" action="{{ route('login') }}" class="mt-8 space-y-6">
+                            @csrf
+
+                            <div>
+                                <label for="email" class="text-sm font-semibold text-[#1937B8]">Email</label>
+                                <input
+                                    id="email"
+                                    name="email"
+                                    type="email"
+                                    value="{{ old('email') }}"
+                                    required
+                                    autofocus
+                                    autocomplete="username"
+                                    placeholder="nama@email.com"
+                                    class="mt-2 w-full rounded-2xl border border-[#1937B8]/20 px-4 py-3 text-sm text-slate-700 placeholder-slate-400 focus:border-[#1937B8] focus:ring-2 focus:ring-[#1937B8]/40"
+                                >
+                                @error('email')
+                                    <p class="mt-2 text-sm text-red-500">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            <div>
+                                <label for="password" class="text-sm font-semibold text-[#1937B8]">Password</label>
+                                <input
+                                    id="password"
+                                    name="password"
+                                    type="password"
+                                    required
+                                    autocomplete="current-password"
+                                    placeholder="********"
+                                    class="mt-2 w-full rounded-2xl border border-[#1937B8]/20 px-4 py-3 text-sm text-slate-700 placeholder-slate-400 focus:border-[#1937B8] focus:ring-2 focus:ring-[#1937B8]/40"
+                                >
+                                @error('password')
+                                    <p class="mt-2 text-sm text-red-500">{{ $message }}</p>
+                                @enderror
+                            </div>
+
+                            <div class="flex flex-wrap items-center justify-between gap-3 text-sm text-slate-600">
+                                <label for="remember_me" class="inline-flex items-center gap-2">
+                                    <input id="remember_me" type="checkbox" name="remember" class="h-4 w-4 rounded border-slate-300 text-[#1937B8] focus:ring-[#1937B8]/40 accent-[#1937B8]">
+                                    <span>Ingat saya</span>
+                                </label>
+                                @if (Route::has('password.request'))
+                                    <a href="{{ route('password.request') }}" class="font-semibold text-[#1937B8] hover:text-[#FEAA00] transition">
+                                        Lupa password?
+                                    </a>
+                                @endif
+                            </div>
+
+                            <button type="submit" class="inline-flex w-full justify-center rounded-full bg-[#1937B8] text-white font-semibold py-3 shadow-lg shadow-[#1937B8]/40 hover:-translate-y-0.5 transition">
+                                Masuk
+                            </button>
+
+                            @if (Route::has('register'))
+                                <p class="text-center text-sm text-slate-500">
+                                    Belum punya akun?
+                                    <a href="{{ route('register') }}" class="font-semibold text-[#1937B8] hover:text-[#FEAA00] transition">Daftar sekarang</a>
+                                </p>
+                            @endif
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </body>
+</html>
